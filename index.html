@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <title>Typewriter — Type Like It's Paper</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+
+</head>
+<body>
+
+  <!-- Main Typewriter Chassis -->
+  <div id="machine-frame">
+
+    <!-- Top Matte Casing Header -->
+    <header class="casing-header">
+      <!-- Left Back / Reset Sheet Arrow -->
+      <button
+        id="btn-new-sheet"
+        type="button"
+        class="w-9 h-9 rounded-full flex items-center justify-center text-[#A1A1AA] hover:text-white hover:bg-white/10 transition cursor-pointer"
+        title="New Paper Sheet"
+        aria-label="New Paper Sheet"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+
+      <!-- Subtle Desktop Tagline -->
+      <div class="flex items-center gap-2 text-[11px] tracking-[0.22em] uppercase text-[#71717A] font-medium">
+        <span>Type like it's paper</span>
+      </div>
+
+      <!-- Top-Right Live Character Counter (0 / 3,000) -->
+      <div
+        id="char-counter"
+        class="font-mono text-xs tracking-wider text-[#A1A1AA] transition-colors duration-200 select-none"
+        title="Characters used / Maximum 3,000 character capacity"
+      >
+        0 / 3,000
+      </div>
+    </header>
+
+    <!-- Status Toast -->
+    <div id="toast-pill">Light Mode</div>
+
+    <!-- Curved Platen Hood & Paper Viewport -->
+    <main id="platen-viewport" class="platen-viewport">
+      <!-- Stationary Full-Width Paper Sheet -->
+      <div id="paper-sheet" class="paper-sheet">
+        <!-- Mobile-Only 3D Platen Top Fold Overlay -->
+        <div class="platen-fold-overlay"></div>
+
+        <!-- Dark Mode Unlit Ambient Dimming -->
+        <div class="paper-ambient-vignette"></div>
+
+        <!-- Organic Paper Speckle Texture -->
+        <div class="paper-grain"></div>
+
+        <!-- Dark Mode V-Shaped Warm Desk-Lamp Spotlight Cone -->
+        <div id="lamp-beam-layer"></div>
+
+        <!-- Subtle Left Vertical Margin Guide Line -->
+        <div id="paper-margin-rule" class="paper-margin-rule"></div>
+
+        <!-- Vertical Paper Feed Stage (Title + Ruled Lines) -->
+        <div id="paper-lines-stage">
+          <div id="paper-title-wrap" class="paper-title-wrap">
+            <input
+              id="page-title-input"
+              type="text"
+              maxlength="60"
+              placeholder="PAGE TITLE"
+              aria-label="Page Title"
+              title="Click to edit page title"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div id="paper-lines-list"></div>
+        </div>
+      </div>
+
+      <!-- Fixed Signature Horizontal Metallic Bail Bar & Center 3-Dot Pill -->
+      <div id="bail-bar-assembly" class="bail-bar-assembly">
+        <div class="bail-cap-left"></div>
+        <div class="bail-rod"></div>
+        <div class="bail-cap-right"></div>
+
+        <!-- Moving Typer Nozzle & 2-Dot (White / Dark) Ink Switcher -->
+        <div id="center-pill" class="center-pill-guide" title="Typer Nozzle (White / Dark)">
+          <!-- Glowing Brass Filament Slot in Dark Mode -->
+          <div class="lamp-filament-slot"></div>
+
+          <!-- Warm Ambient Reticle Halo in Dark Mode -->
+          <div id="reticle-glow"></div>
+
+          <!-- Mechanical Typewriter Nozzle / Hammer (Apple Platen style) -->
+          <div class="typer-nozzle">
+            <div class="typer-nozzle-head"></div>
+            <div class="typer-nozzle-arm"></div>
+          </div>
+
+          <!-- Fixed Center I-Beam Alignment Reticle -->
+          <div class="strike-guide-bracket">
+            <div class="strike-guide-stem"></div>
+          </div>
+
+          <!-- 2 Nozzle Ink Dots: White & Dark -->
+          <button
+            type="button"
+            class="ink-dot-btn dot-white"
+            data-ink="white"
+            title="White Ink"
+            aria-label="White Ink"
+          ></button>
+          <button
+            type="button"
+            class="ink-dot-btn dot-dark active"
+            data-ink="dark"
+            title="Dark Ink"
+            aria-label="Dark Ink"
+          ></button>
+        </div>
+      </div>
+
+      <!-- Bottom Control Deck: Dark Mode Lamp Sliders (Left) + Separate Light/Dark Toggle (Right) -->
+      <div class="bottom-control-deck">
+        <!-- 3 Vintage Mechanical Tick Sliders (Visible in Dark Mode) -->
+        <div id="lamp-sliders-panel">
+          <!-- LIGHT Slider (Off / Low / Med / High) -->
+          <div class="vintage-slider-group">
+            <div class="vintage-slider-header">
+              <span class="lbl">LIGHT</span>
+              <span id="val-light" class="val">High</span>
+            </div>
+            <div class="tick-track-wrapper">
+              <div class="tick-ruler-bg"></div>
+              <input id="slider-light" class="vintage-range" type="range" min="0" max="3" step="1" value="3" aria-label="Lamp Light Intensity" />
+            </div>
+          </div>
+
+          <!-- SPREAD Slider (40° to 140°) -->
+          <div class="vintage-slider-group">
+            <div class="vintage-slider-header">
+              <span class="lbl">SPREAD</span>
+              <span id="val-spread" class="val">140°</span>
+            </div>
+            <div class="tick-track-wrapper">
+              <div class="tick-ruler-bg"></div>
+              <input id="slider-spread" class="vintage-range" type="range" min="40" max="140" step="5" value="140" aria-label="Lamp Beam Spread Angle" />
+            </div>
+          </div>
+
+          <!-- REACH Slider (40% to 220%) -->
+          <div class="vintage-slider-group">
+            <div class="vintage-slider-header">
+              <span class="lbl">REACH</span>
+              <span id="val-reach" class="val">220%</span>
+            </div>
+            <div class="tick-track-wrapper">
+              <div class="tick-ruler-bg"></div>
+              <input id="slider-reach" class="vintage-range" type="range" min="40" max="220" step="10" value="220" aria-label="Lamp Beam Reach" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Floating Monochrome Action Icons -->
+        <div class="floating-paper-controls">
+          <!-- Toggle Formatting Sidebar Gear/Tools Icon -->
+          <button
+            id="btn-toggle-menu"
+            type="button"
+            class="minimal-icon-btn"
+            title="Toggle Formatting & Tools Sidebar"
+            aria-label="Toggle Formatting Sidebar"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+
+          <!-- Minimal glass Light / Dark theme icon -->
+          <button
+            id="btn-toggle-theme"
+            type="button"
+            class="theme-icon-btn"
+            title="Switch to Dark Mode"
+            aria-label="Switch to Dark Mode"
+          >
+            <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.8"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+            </svg>
+            <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"/><path d="m16.8 3 .5 1.5L19 5l-1.7.5-.5 1.7-.5-1.7-1.7-.5 1.7-.5.5-1.5Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Transparent Hidden Textarea for Smooth Native Mobile & Desktop Typing -->
+    <textarea
+      id="hidden-type-input"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-label="Typewriter input"
+      style="position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0;"
+    ></textarea>
+  </div>
+
+  <!-- Docked Desktop Right Sidebar / Collapsible Mobile Drawer -->
+  <aside id="side-toolbar-wrapper" class="collapsed" aria-label="Formatting and Tools Sidebar">
+    <!-- Mobile Toggle Handle Tab -->
+    <button
+      id="btn-side-tab"
+      type="button"
+      title="Formatting & Tools Sidebar"
+      aria-label="Toggle Formatting Sidebar"
+    >
+      <svg id="side-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.22s ease;">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- Sidebar Panel -->
+    <div id="side-toolbar-panel">
+      <!-- 1. Color Section -->
+      <div class="sb-section">
+        <div class="sb-label">
+          <span>Ink Color</span>
+          <span id="sb-ink-name" class="text-[9px] text-zinc-400">Auto</span>
+        </div>
+        <div class="sb-swatch-row">
+          <button type="button" class="sb-swatch active" data-sb-ink="primary" style="background:linear-gradient(135deg,#22201D 50%,#F5F0E6 50%);" title="Auto (Dark in Light / White in Dark)"></button>
+          <button type="button" class="sb-swatch" data-sb-ink="dark" style="background:#1E1C18;" title="Dark Ink"></button>
+          <button type="button" class="sb-swatch" data-sb-ink="white" style="background:#FFFFFF;" title="White Ink"></button>
+          <button type="button" class="sb-swatch" data-sb-ink="red" style="background:#C83E37;" title="Crimson Red"></button>
+          <button type="button" class="sb-swatch" data-sb-ink="green" style="background:#2D8A4E;" title="Forest Green"></button>
+          <button type="button" class="sb-swatch" data-sb-ink="blue" style="background:#255899;" title="Royal Blue"></button>
+          <button type="button" class="sb-swatch" data-sb-ink="sepia" style="background:#6B4423;" title="Sepia Brown"></button>
+        </div>
+      </div>
+
+      <!-- 2. Text Size Increase / Decrease -->
+      <div class="sb-section">
+        <div class="sb-label">
+          <span>Text Size</span>
+          <span id="sb-size-val" class="text-[10px] text-zinc-400 font-mono">18.5px</span>
+        </div>
+        <div class="sb-btn-grid-2">
+          <button type="button" id="sb-size-dec" class="sb-tool-btn" title="Decrease Text Size">A-</button>
+          <button type="button" id="sb-size-inc" class="sb-tool-btn" title="Increase Text Size">A+</button>
+        </div>
+      </div>
+
+      <!-- 3. Heading & Case -->
+      <div class="sb-section">
+        <div class="sb-label"><span>Heading &amp; Case</span></div>
+        <div class="sb-btn-grid-3">
+          <button type="button" id="fmt-h1" class="sb-tool-btn" title="Large Heading (H1)">H1</button>
+          <button type="button" id="fmt-h2" class="sb-tool-btn" title="Subheading (H2)">H2</button>
+          <button type="button" id="fmt-caps" class="sb-tool-btn" title="All-Caps Lock">CAPS</button>
+        </div>
+      </div>
+
+      <!-- 4. Character Styling -->
+      <div class="sb-section">
+        <div class="sb-label"><span>Text Style</span></div>
+        <div class="sb-btn-grid">
+          <button type="button" id="fmt-bold" class="sb-tool-btn font-bold" title="Bold (Ctrl+B)">B</button>
+          <button type="button" id="fmt-italic" class="sb-tool-btn italic" title="Italic (Ctrl+I)">I</button>
+          <button type="button" id="fmt-underline" class="sb-tool-btn underline" title="Underline (Ctrl+U)">U</button>
+          <button type="button" id="fmt-strike" class="sb-tool-btn line-through" title="Strikethrough">S</button>
+        </div>
+      </div>
+
+      <!-- 5. Insert Link Feature -->
+      <div class="sb-section">
+        <div class="sb-label"><span>Links</span></div>
+        <button type="button" id="sb-link-btn" class="sb-tool-btn w-full" title="Add Clickable Link">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Add Link</span>
+        </button>
+        <div id="sb-link-form" class="hidden mt-2 space-y-1.5">
+          <input id="link-text-input" type="text" placeholder="Link text (e.g. Portfolio)" class="sb-link-input" />
+          <input id="link-url-input" type="url" placeholder="https://example.com" class="sb-link-input" />
+          <div class="sb-btn-grid-2">
+            <button type="button" id="link-apply-btn" class="sb-tool-btn active">Insert</button>
+            <button type="button" id="link-cancel-btn" class="sb-tool-btn">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Line Alignment -->
+      <div class="sb-section">
+        <div class="sb-label"><span>Alignment</span></div>
+        <div class="sb-btn-grid-3">
+          <button type="button" class="sb-tool-btn active" data-align="left" title="Align Left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/></svg>
+          </button>
+          <button type="button" class="sb-tool-btn" data-align="center" title="Align Center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="10" x2="6" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="18" y1="18" x2="6" y2="18"/></svg>
+          </button>
+          <button type="button" class="sb-tool-btn" data-align="right" title="Align Right">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 7. Paper Rules & Line Width -->
+      <div class="sb-section">
+        <div class="sb-label"><span>Paper &amp; Margin</span></div>
+        <div class="sb-btn-grid-2 mb-1.5">
+          <button type="button" id="sb-ruled-toggle" class="sb-tool-btn active" title="Toggle Ruled Paper Lines">Ruled: ON</button>
+          <button type="button" id="sb-margin-toggle" class="sb-tool-btn" title="Cycle Line Width">Width: Std</button>
+        </div>
+        <button type="button" id="sb-sound-toggle" class="sb-tool-btn active w-full" title="Toggle Soft Key Sound">Sound: ON</button>
+      </div>
+
+      <!-- 8. Document Actions -->
+      <div class="sb-section">
+        <div class="sb-label"><span>Sheet Actions</span></div>
+        <div class="sb-btn-grid-2">
+          <button type="button" id="sb-copy" class="sb-tool-btn" title="Copy All Text">Copy</button>
+          <button type="button" id="sb-paste" class="sb-tool-btn" title="Paste from clipboard">Paste</button>
+          <button type="button" id="sb-download" class="sb-tool-btn" title="Download .TXT">.TXT</button>
+          <button type="button" id="sb-print" class="sb-tool-btn" title="Print Sheet">Print</button>
+          <button type="button" id="sb-clear" class="sb-tool-btn text-rose-500" style="grid-column: span 2;" title="Clear Sheet">Clear</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="script.js" defer></script>
+
+</body>
+</html>
